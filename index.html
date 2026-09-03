@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Muhammed Ashehar P N — VR Developer &amp; Unity Game Engineer</title>
+<meta name="description" content="Portfolio of Muhammed Ashehar P N — VR Developer Intern at ASAP Kerala, Unity Game Developer, AR/VR Specialist. Shipped Sea of Dreams (Open World RPG), Gliding Bird 3D, Science AR, Meta Quest experiences.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#07050f;
+    --bg-1:#0e081d;
+    --bg-2:#170f2f;
+    --bg-3:#241644;
+    --panel:rgba(23,15,47,0.85);
+    --panel-glow:rgba(71,240,216,0.06);
+    --line:rgba(169,124,255,0.32);
+    --line-soft:rgba(169,124,255,0.16);
+    --cyan:#47f0d8;
+    --cyan-glow:rgba(71,240,216,0.6);
+    --pink:#ff4fa0;
+    --pink-glow:rgba(255,79,160,0.6);
+    --gold:#ffcc33;
+    --gold-glow:rgba(255,204,51,0.6);
+    --purple:#a97cff;
+    --purple-glow:rgba(169,124,255,0.6);
+    --text:#ede9f7;
+    --text-dim:#9d93bb;
+    --danger:#ff4455;
+    --green:#39ff88;
+    --maxw:1220px;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background:var(--bg-0); color:var(--text);
+    font-family:'Rajdhani',sans-serif; font-weight:600; font-size:17.5px;
+    line-height:1.65; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  ::selection{ background:var(--pink); color:#07050f; }
+  a{ color:inherit; text-decoration:none; }
+  img{ max-width:100%; display:block; }
+  button{ font-family:inherit; cursor:pointer; border:none; outline:none; }
+  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 clamp(16px,4vw,44px); }
+  .pixel{ font-family:'Press Start 2P',monospace; }
+  .orbi{ font-family:'Orbitron',sans-serif; }
+
+  /* CRT Scanlines and Ambient Vignette */
+  body::before{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:998;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 3px);
+    mix-blend-mode:overlay; opacity:0.65;
+  }
+  body::after{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:997;
+    background:radial-gradient(ellipse at 50% 0%, transparent 40%, rgba(0,0,0,0.7) 100%);
+  }
+
+  /* ---------------- BOOT TERMINAL ---------------- */
+  #boot{
+    position:fixed; inset:0; z-index:4000; background:#040208;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    padding:20px; transition:opacity .5s cubic-bezier(.4,0,.2,1), visibility .5s;
+  }
+  #boot.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+  .boot-box{
+    width:100%; max-width:650px; min-height:290px; background:rgba(14,8,29,0.95);
+    border:1px solid var(--cyan); border-radius:12px; padding:24px;
+    box-shadow:0 0 40px rgba(71,240,216,0.3), inset 0 0 25px rgba(71,240,216,0.06);
+  }
+  .boot-header{
+    display:flex; justify-content:space-between; align-items:center;
+    padding-bottom:12px; margin-bottom:16px; border-bottom:1px solid var(--line-soft);
+    font-size:10px; color:var(--text-dim);
+  }
+  .boot-lights{ display:flex; gap:7px; }
+  .boot-dot{ width:9px; height:9px; border-radius:50%; }
+  .boot-dot.r{ background:var(--danger); box-shadow:0 0 6px var(--danger); }
+  .boot-dot.y{ background:var(--gold); box-shadow:0 0 6px var(--gold); }
+  .boot-dot.g{ background:var(--green); box-shadow:0 0 6px var(--green); }
+  #boot-lines{
+    font-size:clamp(9px,2.2vw,11.5px); color:var(--cyan); line-height:2.2;
+    min-height:180px; text-align:left; white-space:pre-wrap;
+  }
+  #boot-lines .ok{ color:var(--gold); font-weight:700; }
+  #boot-lines .ready{ color:var(--green); font-weight:700; text-shadow:0 0 10px var(--green); }
+  #boot-cursor{
+    display:inline-block; width:9px; height:15px; background:var(--cyan);
+    animation:blink 0.8s steps(1) infinite; vertical-align:middle; margin-left:3px;
+    box-shadow:0 0 8px var(--cyan);
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+  #boot-skip{
+    margin-top:24px; font-size:10px; color:var(--text-dim);
+    letter-spacing:0.08em; opacity:0; transition:opacity .4s; text-align:center;
+  }
+  #boot-skip.show{ opacity:1; animation:pulseText 1.6s ease-in-out infinite; cursor:pointer; }
+  @keyframes pulseText{ 0%,100%{ color:var(--text-dim); } 50%{ color:var(--cyan); text-shadow:0 0 12px var(--cyan); } }
+
+  /* ---------------- GAMING HUD BAR ---------------- */
+  #hud{
+    position:fixed; top:0; left:0; right:0; z-index:1000;
+    background:linear-gradient(180deg, rgba(7,5,15,0.96) 0%, rgba(14,8,29,0.88) 100%);
+    border-bottom:1px solid var(--line);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  }
+  .hud-main{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:8px clamp(12px,3vw,30px); gap:12px;
+  }
+  .hud-player-slot{ display:flex; align-items:center; gap:12px; }
+  .hud-avatar-frame{ position:relative; }
+  .hud-avatar{
+    width:38px; height:38px; border-radius:8px;
+    background:linear-gradient(135deg, var(--cyan), var(--purple));
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; color:#07050f; font-weight:900;
+    box-shadow:0 0 14px rgba(71,240,216,0.6);
+  }
+  .hud-avatar-frame::after{
+    content:''; position:absolute; bottom:-2px; right:-2px; width:10px; height:10px;
+    background:var(--green); border:2px solid var(--bg-0); border-radius:50%;
+    box-shadow:0 0 8px var(--green);
+  }
+  .hud-meta{ display:flex; flex-direction:column; }
+  .hud-name{
+    font-weight:800; font-size:13px; letter-spacing:0.04em;
+    display:flex; align-items:center; gap:6px;
+  }
+  .hud-name .glow{ color:var(--gold); text-shadow:0 0 10px rgba(255,204,51,0.6); }
+  .hud-level-badge{
+    font-size:8.5px; color:var(--cyan); letter-spacing:0.04em;
+    display:flex; align-items:center; gap:6px; margin-top:2px;
+  }
+  .hud-nav{ display:none; gap:16px; align-items:center; }
+  @media(min-width:920px){ .hud-nav{ display:flex; } }
+  .hud-nav a{
+    font-size:9px; color:var(--text-dim); letter-spacing:0.06em;
+    transition:color .2s, text-shadow .2s; position:relative; padding:6px 0;
+  }
+  .hud-nav a:hover, .hud-nav a.active{
+    color:var(--cyan); text-shadow:0 0 10px rgba(71,240,216,0.7);
+  }
+  .hud-nav a.active::after{
+    content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+    background:var(--cyan); box-shadow:0 0 10px var(--cyan);
+  }
+
+  /* HUD controls right */
+  .hud-actions{ display:flex; align-items:center; gap:10px; }
+  .hud-stat-pill{
+    display:none; align-items:center; gap:6px; background:rgba(255,255,255,0.04);
+    border:1px solid var(--line-soft); border-radius:6px; padding:5px 9px;
+    font-size:9px; color:var(--text-dim);
+  }
+  @media(min-width:720px){ .hud-stat-pill{ display:flex; } }
+  .hud-stat-pill .dot{ width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 6px var(--green); }
+  .hud-stat-pill.fps span{ color:var(--green); font-weight:700; }
+
+  /* Audio toggle */
+  .btn-audio{
+    background:rgba(255,255,255,0.06); border:1px solid var(--line);
+    color:var(--cyan); border-radius:6px; padding:6px 10px;
+    font-size:9px; display:inline-flex; align-items:center; gap:6px;
+    transition:all .2s ease;
+  }
+  .btn-audio:hover{
+    background:rgba(71,240,216,0.15); border-color:var(--cyan);
+    box-shadow:0 0 12px rgba(71,240,216,0.4); transform:scale(1.03);
+  }
+  .btn-audio.muted{ color:var(--text-dim); border-color:var(--line-soft); }
+  .sound-waves{ display:inline-flex; gap:2px; align-items:flex-end; height:10px; }
+  .sw-bar{ width:2px; background:currentColor; border-radius:1px; animation:soundWave 0.8s ease-in-out infinite alternate; }
+  .sw-bar:nth-child(2){ animation-delay:0.2s; }
+  .sw-bar:nth-child(3){ animation-delay:0.4s; }
+  .btn-audio.muted .sw-bar{ animation:none; height:2px !important; }
+  @keyframes soundWave{ 0%{ height:3px; } 100%{ height:10px; } }
+
+  .hud-cta{
+    font-size:9px; background:linear-gradient(90deg, var(--pink), #ff2880);
+    color:#fff !important; padding:8px 14px; border-radius:6px; font-weight:700;
+    box-shadow:0 0 16px rgba(255,79,160,0.5); transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .hud-cta:hover{ transform:translateY(-2px); box-shadow:0 0 24px rgba(255,79,160,0.8); }
+
+  /* XP progress bar */
+  #xpbar{ height:4px; background:rgba(255,255,255,0.05); position:relative; overflow:hidden; }
+  #xpbar-fill{
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--cyan) 0%, var(--purple) 50%, var(--pink) 100%);
+    box-shadow:0 0 12px rgba(71,240,216,0.9); transition:width .12s linear;
+  }
+
+  /* ---------------- ACHIEVEMENT TOASTS ---------------- */
+  #toasts{
+    position:fixed; top:65px; right:16px; z-index:3000;
+    display:flex; flex-direction:column; gap:10px; align-items:flex-end;
+    pointer-events:none; max-width:min(340px,88vw);
+  }
+  .toast{
+    background:linear-gradient(135deg, rgba(23,15,47,0.96), rgba(14,8,29,0.96));
+    border:1px solid var(--gold); border-radius:8px; padding:12px 16px;
+    display:flex; gap:12px; align-items:center;
+    transform:translateX(130%); opacity:0;
+    transition:transform .45s cubic-bezier(.2,.9,.3,1.2), opacity .45s;
+    box-shadow:0 10px 30px rgba(0,0,0,0.6), 0 0 20px rgba(255,204,51,0.25);
+  }
+  .toast.show{ transform:translateX(0); opacity:1; }
+  .toast .ic{ font-size:22px; flex:none; }
+  .toast .tt{ font-size:8.5px; color:var(--gold); margin-bottom:4px; letter-spacing:0.04em; }
+  .toast .tx{ font-size:13px; color:var(--text); font-weight:700; line-height:1.3; }
+
+  /* ---------------- SECTION SHARED ---------------- */
+  section{ position:relative; }
+  .section-pad{ padding:clamp(75px,9vw,125px) 0; }
+  .kicker{
+    font-size:10.5px; letter-spacing:0.08em; color:var(--cyan);
+    margin-bottom:16px; display:inline-flex; align-items:center; gap:8px;
+    text-transform:uppercase;
+  }
+  .kicker::before{ content:'▸'; color:var(--pink); font-size:12px; }
+  .sec-title{
+    font-weight:900; font-size:clamp(1.9rem,4.8vw,3.1rem);
+    line-height:1.15; margin-bottom:14px; letter-spacing:0.02em; color:#fff;
+  }
+  .sec-sub{
+    font-size:1.1rem; line-height:1.75; color:var(--text-dim);
+    max-width:680px; margin-bottom:44px;
+  }
+
+  /* Scroll Reveal animation */
+  [data-reveal]{
+    opacity:0; transform:translateY(40px);
+    transition:opacity .75s cubic-bezier(.2,.8,.2,1), transform .75s cubic-bezier(.2,.8,.2,1);
+  }
+  [data-reveal].in{ opacity:1; transform:translateY(0); }
+
+  /* ---------------- HERO ---------------- */
+  .hero{
+    min-height:100svh; display:flex; flex-direction:column; justify-content:center;
+    position:relative; overflow:hidden; padding-top:95px;
+    background:
+      radial-gradient(ellipse at 25% 20%, rgba(169,124,255,0.22), transparent 50%),
+      radial-gradient(ellipse at 85% 75%, rgba(71,240,216,0.18), transparent 50%),
+      linear-gradient(180deg,#090514,#07050f 65%,#0a0717);
+  }
+  #stars{ position:absolute; inset:0; z-index:0; width:100%; height:100%; pointer-events:none; }
+  .grid-floor{
+    position:absolute; left:0; right:0; bottom:0; height:48%; z-index:1;
+    background-image:
+      linear-gradient(rgba(169,124,255,0.18) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(169,124,255,0.18) 1px, transparent 1px);
+    background-size:46px 46px;
+    -webkit-mask-image:linear-gradient(180deg, transparent 0%, black 75%);
+    mask-image:linear-gradient(180deg, transparent 0%, black 75%);
+    transform:perspective(320px) rotateX(58deg); transform-origin:bottom;
+    opacity:0.65; pointer-events:none;
+  }
+  .hero-inner{ position:relative; z-index:2; padding-bottom:70px; }
+
+  /* 3D Holographic Card */
+  .holo-card-wrap{
+    perspective:1200px; max-width:840px; margin:0 auto;
+  }
+  .card{
+    position:relative; background:var(--panel);
+    border:1px solid var(--line); border-radius:18px;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 20px 50px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.05);
+    transform-style:preserve-3d; transition:border-color .3s, transform .2s ease-out;
+  }
+  .card-sheen{
+    position:absolute; inset:0; border-radius:18px; pointer-events:none;
+    background:radial-gradient(circle at 50% 50%, rgba(255,255,255,0.14) 0%, transparent 65%);
+    opacity:0; transition:opacity .3s; z-index:3;
+  }
+  .card:hover .card-sheen{ opacity:1; }
+
+  .corner{ position:absolute; width:18px; height:18px; border:2px solid var(--cyan); opacity:0.85; pointer-events:none; }
+  .corner.tl{ top:-1px; left:-1px; border-right:none; border-bottom:none; border-top-left-radius:6px; }
+  .corner.tr{ top:-1px; right:-1px; border-left:none; border-bottom:none; border-top-right-radius:6px; }
+  .corner.bl{ bottom:-1px; left:-1px; border-right:none; border-top:none; border-bottom-left-radius:6px; }
+  .corner.br{ bottom:-1px; right:-1px; border-left:none; border-top:none; border-bottom-right-radius:6px; }
+
+  .player-card{ padding:clamp(28px,5vw,50px); }
+  .pc-eyebrow{
+    font-size:10px; color:var(--pink); margin-bottom:14px; letter-spacing:0.06em;
+    display:flex; align-items:center; gap:8px;
+  }
+  .pc-eyebrow::before{ content:'>'; color:var(--gold); }
+  h1.pc-name{
+    font-weight:900; font-size:clamp(2.3rem,6.8vw,3.8rem); line-height:1.06;
+    margin-bottom:12px; color:#fff; text-shadow:0 0 30px rgba(71,240,216,0.35);
+  }
+  .pc-class{
+    font-weight:700; font-size:clamp(1.05rem,2.5vw,1.35rem);
+    color:var(--cyan); margin-bottom:16px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+  }
+  .pc-class .lvl{
+    font-size:9.5px; color:#07050f; background:var(--gold);
+    padding:5px 10px; border-radius:4px; font-weight:700;
+    box-shadow:0 0 10px rgba(255,204,51,0.5);
+  }
+  .active-quest-pill{
+    display:inline-flex; align-items:center; gap:8px; background:rgba(57,255,136,0.1);
+    border:1px solid var(--green); border-radius:6px; padding:6px 12px;
+    font-size:9px; color:var(--green); margin-bottom:18px;
+  }
+  .active-quest-pill .dot{
+    width:7px; height:7px; background:var(--green); border-radius:50%;
+    box-shadow:0 0 8px var(--green); animation:blink 1.2s infinite;
+  }
+  .pc-desc{ font-size:1.08rem; line-height:1.75; color:var(--text-dim); max-width:680px; margin-bottom:24px; }
+
+  /* Quick contact info pills */
+  .pc-contact-pills{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
+  .cpill{
+    font-size:9.5px; color:var(--text); background:rgba(255,255,255,0.04);
+    border:1px solid var(--line); padding:6px 12px; border-radius:5px;
+    display:inline-flex; align-items:center; gap:6px; transition:border-color .2s;
+  }
+  .cpill:hover{ border-color:var(--cyan); color:var(--cyan); }
+  .cpill span{ color:var(--cyan); font-weight:700; }
+
+  /* Quick highlights chips */
+  .pc-highlights{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:30px; }
+  .hl-chip{
+    font-size:9px; padding:7px 12px; border-radius:6px;
+    background:rgba(255,255,255,0.04); border:1px solid var(--line);
+    color:var(--text); display:flex; align-items:center; gap:6px;
+  }
+  .hl-chip span{ color:var(--gold); font-weight:700; }
+
+  .pc-actions{ display:flex; flex-wrap:wrap; gap:14px; }
+  .btn{
+    font-size:11px; padding:14px 22px; border-radius:8px;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    letter-spacing:0.04em; transition:all .2s ease; position:relative; overflow:hidden;
+  }
+  .btn-primary{
+    background:linear-gradient(90deg,var(--pink),var(--purple)); color:#fff;
+    box-shadow:0 8px 26px rgba(255,79,160,0.4); border:1px solid rgba(255,255,255,0.2);
+  }
+  .btn-primary:hover{ transform:translateY(-3px) scale(1.02); box-shadow:0 12px 32px rgba(255,79,160,0.6); }
+  .btn-ghost{
+    background:rgba(255,255,255,0.04); color:var(--cyan);
+    border:1px solid var(--line);
+  }
+  .btn-ghost:hover{
+    background:rgba(71,240,216,0.12); border-color:var(--cyan);
+    transform:translateY(-3px); box-shadow:0 6px 20px rgba(71,240,216,0.3);
+  }
+
+  .scroll-cue{
+    position:absolute; bottom:20px; left:50%; transform:translateX(-50%); z-index:2;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    color:var(--text-dim); font-size:8.5px; letter-spacing:0.08em;
+  }
+  .scroll-cue .box{ width:20px; height:32px; border:2px solid var(--cyan); border-radius:6px; position:relative; }
+  .scroll-cue .box::after{
+    content:''; position:absolute; left:50%; top:6px; width:3px; height:7px;
+    background:var(--cyan); border-radius:2px; transform:translateX(-50%);
+    animation:cue 1.6s ease-in-out infinite;
+  }
+  @keyframes cue{ 0%{ opacity:1; top:6px;} 60%{opacity:0; top:16px;} 100%{opacity:0; top:6px;} }
+
+  /* ---------------- NEW: PROFESSIONAL EXPERIENCE / QUEST LOG ---------------- */
+  .exp-sec{ background:var(--bg-1); border-top:1px solid var(--line-soft); }
+  .exp-card{
+    background:var(--bg-2); border:1px solid var(--line); border-radius:18px;
+    padding:clamp(24px,4vw,40px); position:relative; overflow:hidden;
+    box-shadow:0 15px 40px rgba(0,0,0,0.5);
+  }
+  .exp-card:hover{ border-color:var(--cyan); box-shadow:0 15px 45px rgba(71,240,216,0.15); }
+  .exp-header{
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start;
+    gap:16px; margin-bottom:20px; border-bottom:1px solid var(--line-soft); padding-bottom:18px;
+  }
+  .exp-role-block h3{ font-size:clamp(1.4rem,2.8vw,1.9rem); color:#fff; font-weight:800; margin-bottom:6px; }
+  .exp-company{ font-size:1.15rem; color:var(--cyan); font-weight:700; display:flex; align-items:center; gap:10px; }
+  .exp-duration{
+    font-size:10px; background:rgba(255,204,51,0.12); border:1px solid var(--gold);
+    color:var(--gold); padding:6px 12px; border-radius:6px; font-weight:700;
+  }
+  .exp-list{ list-style:none; display:flex; flex-direction:column; gap:14px; margin-bottom:26px; }
+  .exp-list li{
+    position:relative; padding-left:24px; color:var(--text); font-size:1.05rem; line-height:1.7;
+  }
+  .exp-list li::before{
+    content:'▸'; position:absolute; left:0; color:var(--pink); font-size:14px; top:1px;
+  }
+  .exp-list li strong{ color:var(--cyan); }
+  .tech-pills-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .tech-pill{
+    font-size:9px; background:rgba(255,255,255,0.05); border:1px solid var(--line);
+    padding:5px 10px; border-radius:4px; color:var(--text-dim);
+  }
+
+  /* ---------------- CHARACTER SHEET (stats + education + coursework) ---------------- */
+  .stats-sec{ background:var(--bg-0); border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); }
+  .stats-grid{ display:grid; grid-template-columns:1fr; gap:40px; margin-bottom:50px; }
+  @media(min-width:920px){ .stats-grid{ grid-template-columns:1fr 1fr; } }
+  .bio p{ font-size:1.1rem; line-height:1.8; color:var(--text); margin-bottom:18px; }
+  .bio strong{ color:var(--cyan); text-shadow:0 0 10px rgba(71,240,216,0.3); }
+
+  .stat-bars{ display:flex; flex-direction:column; gap:20px; justify-content:center; }
+  .bar-row .bar-top{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .bar-name{ font-weight:700; font-size:1rem; color:var(--text); }
+  .bar-val{ font-size:9.5px; color:var(--cyan); font-weight:700; }
+  .bar-track{ height:12px; border-radius:6px; background:rgba(255,255,255,0.06); border:1px solid var(--line-soft); overflow:hidden; }
+  .bar-fill{
+    height:100%; border-radius:6px; width:0%;
+    background:linear-gradient(90deg,var(--cyan),var(--purple));
+    box-shadow:0 0 10px rgba(71,240,216,0.5);
+    transition:width 1.5s cubic-bezier(.2,.8,.2,1);
+  }
+
+  /* Education Grid (3 tiers) */
+  .edu-header-title{ font-size:1.3rem; color:#fff; font-weight:800; margin-bottom:20px; display:flex; align-items:center; gap:10px; }
+  .edu-grid{ display:grid; grid-template-columns:1fr; gap:16px; margin-bottom:44px; }
+  @media(min-width:760px){ .edu-grid{ grid-template-columns:repeat(3, 1fr); } }
+  .edu-card{
+    background:var(--bg-2); border:1px solid var(--line); border-radius:12px;
+    padding:20px; transition:border-color .2s, transform .2s; display:flex; flex-direction:column;
+  }
+  .edu-card:hover{ border-color:var(--gold); transform:translateY(-3px); }
+  .edu-tier{ font-size:8.5px; color:var(--gold); margin-bottom:8px; font-weight:700; }
+  .edu-deg{ font-size:1.05rem; font-weight:800; color:#fff; margin-bottom:6px; line-height:1.35; }
+  .edu-inst{ font-size:0.92rem; color:var(--text-dim); margin-bottom:12px; line-height:1.5; }
+  .edu-score{
+    margin-top:auto; font-size:9.5px; color:var(--green); background:rgba(57,255,136,0.1);
+    border:1px solid rgba(57,255,136,0.3); padding:4px 8px; border-radius:4px;
+    display:inline-block; align-self:flex-start; font-weight:700;
+  }
+
+  /* Coursework & Languages Split */
+  .coursework-lang-grid{ display:grid; grid-template-columns:1fr; gap:26px; }
+  @media(min-width:820px){ .coursework-lang-grid{ grid-template-columns:1.4fr 0.8fr; } }
+  .info-sub-box{
+    background:var(--bg-2); border:1px solid var(--line-soft); border-radius:12px; padding:22px;
+  }
+  .info-sub-title{ font-size:0.95rem; color:var(--cyan); margin-bottom:14px; font-weight:700; letter-spacing:0.04em; }
+  .course-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .course-chip{
+    font-size:9.5px; padding:6px 10px; border-radius:4px;
+    background:rgba(255,255,255,0.04); border:1px solid var(--line-soft); color:var(--text);
+  }
+  .lang-rows{ display:flex; flex-direction:column; gap:10px; }
+  .lang-item{ display:flex; justify-content:space-between; align-items:center; font-size:1rem; }
+  .lang-item span.badge{
+    font-size:9px; color:var(--gold); background:rgba(255,204,51,0.1);
+    border:1px solid var(--gold); padding:3px 8px; border-radius:4px;
+  }
+
+  /* ---------------- LEVEL SELECT (projects) ---------------- */
+  .level-select{ background:var(--bg-1); }
+  .level-map{ position:relative; --track-x:24px; padding-left:calc(var(--track-x) + 40px); }
+  @media(min-width:720px){ .level-map{ --track-x:28px; padding-left:calc(var(--track-x) + 54px);} }
+  .level-map::before{
+    content:''; position:absolute; top:8px; bottom:8px; left:var(--track-x);
+    width:2px; background:repeating-linear-gradient(180deg, var(--line) 0 8px, transparent 8px 16px);
+    transform:translateX(-1px);
+  }
+  #trackFill{
+    position:absolute; top:8px; left:var(--track-x); width:3px; height:0px;
+    background:linear-gradient(180deg,var(--cyan),var(--pink),var(--gold));
+    box-shadow:0 0 16px rgba(71,240,216,0.8); transform:translateX(-1.5px); z-index:1;
+  }
+  #trackMarker{
+    position:absolute; left:var(--track-x); top:8px; width:18px; height:18px; z-index:3;
+    transform:translate(-50%,-50%); background:var(--gold); border-radius:3px; rotate:45deg;
+    box-shadow:0 0 18px rgba(255,204,51,0.9); transition:top .1s linear;
+  }
+
+  .level-item{ position:relative; margin-bottom:60px; }
+  .level-item:last-child{ margin-bottom:0; }
+  .level-badge{
+    position:absolute; left:calc(-1 * (var(--track-x) + 40px) + var(--track-x)); top:4px;
+    width:42px; height:42px; border-radius:8px; z-index:4;
+    background:var(--bg-2); border:2px solid var(--line); display:flex; align-items:center; justify-content:center;
+    font-size:12px; color:var(--text-dim); transform:translateX(-50%) rotate(45deg);
+    transition:border-color .4s, color .4s, box-shadow .4s, transform .3s;
+  }
+  @media(min-width:720px){ .level-badge{ left:calc(-1 * (var(--track-x) + 54px) + var(--track-x)); } }
+  .level-badge span{ transform:rotate(-45deg); display:block; }
+  .level-item.in .level-badge{
+    border-color:var(--gold); color:var(--gold); box-shadow:0 0 20px rgba(255,204,51,0.6);
+  }
+
+  .proj-card{
+    display:grid; grid-template-columns:1fr; overflow:hidden; border-radius:18px;
+    background:var(--bg-2); border:1px solid var(--line);
+    opacity:0; transform:translateY(35px);
+    transition:opacity .7s ease, transform .7s ease, border-color .3s;
+    box-shadow:0 15px 35px rgba(0,0,0,0.4);
+  }
+  .level-item.in .proj-card{ opacity:1; transform:translateY(0); }
+  .proj-card:hover{ border-color:var(--cyan); box-shadow:0 15px 45px rgba(71,240,216,0.15); }
+  @media(min-width:880px){
+    .proj-card{ grid-template-columns:1.05fr 1fr; }
+    .proj-card.rev{ direction:rtl; }
+    .proj-card.rev > *{ direction:ltr; }
+  }
+  .proj-media{ position:relative; min-height:280px; background:var(--bg-0); overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .proj-media img{ width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
+  .proj-card:hover .proj-media img{ transform:scale(1.05); }
+  .proj-media::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(180deg, transparent 55%, rgba(7,5,15,0.85)); pointer-events:none;
+  }
+  .media-tag{
+    position:absolute; top:14px; left:14px; z-index:2; font-size:8.5px;
+    background:rgba(7,5,15,0.85); color:var(--gold); padding:6px 12px; border-radius:5px;
+    border:1px solid var(--line); font-weight:700;
+  }
+
+  .proj-body{ padding:clamp(24px,4vw,38px); display:flex; flex-direction:column; }
+  .proj-level{ font-size:10px; color:var(--pink); margin-bottom:12px; letter-spacing:0.04em; }
+  .proj-title{ font-weight:800; font-size:clamp(1.4rem,2.6vw,1.8rem); margin-bottom:8px; color:#fff; }
+  .proj-tagline{ font-size:1.05rem; color:var(--cyan); font-weight:700; margin-bottom:14px; }
+  .proj-bullets{ list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:20px; }
+  .proj-bullets li{ position:relative; padding-left:20px; font-size:0.98rem; line-height:1.65; color:var(--text-dim); }
+  .proj-bullets li::before{ content:'▸'; position:absolute; left:0; color:var(--cyan); font-size:12px; }
+  .proj-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
+  .chip{
+    font-size:9px; padding:6px 10px; border-radius:5px;
+    background:rgba(255,255,255,0.04); border:1px solid var(--line); color:var(--text-dim);
+  }
+  .proj-links{ margin-top:auto; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .play-btn{
+    font-size:10.5px; color:#07050f; font-weight:800;
+    background:linear-gradient(90deg,var(--gold),#ffe08a); padding:12px 20px; border-radius:7px;
+    display:inline-flex; align-items:center; gap:8px; box-shadow:0 6px 20px rgba(255,204,51,0.35);
+    transition:transform .2s, box-shadow .2s;
+  }
+  .play-btn:hover{ transform:translateY(-2px) scale(1.02); box-shadow:0 8px 25px rgba(255,204,51,0.5); }
+  .locked-note{
+    font-size:9px; color:var(--text-dim); border:1px dashed var(--line);
+    padding:11px 14px; border-radius:7px; display:inline-flex; align-items:center; gap:6px;
+  }
+
+  /* 3D AR Heart Canvas */
+  .heart-canvas-wrap{
+    width:100%; height:100%; min-height:280px; position:relative; background:#070412;
+  }
+  #heartCanvas{ width:100%; height:100%; display:block; cursor:grab; }
+  #heartCanvas:active{ cursor:grabbing; }
+  .heart-hud-overlay{
+    position:absolute; bottom:12px; left:12px; right:12px; z-index:2;
+    display:flex; justify-content:space-between; align-items:flex-end;
+    font-size:8.5px; color:var(--text-dim); pointer-events:none;
+  }
+  .bpm-badge{
+    background:rgba(14,8,29,0.85); border:1px solid var(--pink); border-radius:5px;
+    padding:4px 8px; color:var(--pink); display:inline-flex; align-items:center; gap:6px;
+  }
+  .bpm-badge .heart-dot{
+    width:7px; height:7px; background:var(--pink); border-radius:50%;
+    animation:heartPulse 0.83s ease-in-out infinite; box-shadow:0 0 6px var(--pink);
+  }
+  @keyframes heartPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.4); } }
+  .rotate-hint{ background:rgba(7,5,15,0.7); padding:4px 8px; border-radius:4px; border:1px solid var(--line-soft); }
+
+  .media-toggle-tabs{
+    position:absolute; top:12px; right:12px; z-index:10; display:flex; gap:6px;
+  }
+  .tab-btn{
+    font-size:8px; padding:5px 8px; border-radius:4px;
+    background:rgba(14,8,29,0.85); border:1px solid var(--line); color:var(--text-dim);
+    transition:all .2s;
+  }
+  .tab-btn.active{
+    color:var(--cyan); border-color:var(--cyan); background:rgba(71,240,216,0.12);
+    box-shadow:0 0 8px rgba(71,240,216,0.3);
+  }
+
+  /* ---------------- NESTED SUBITEM: BOSS FIGHT & SYSTEMS ---------------- */
+  .level-subitem{ position:relative; margin:-20px 0 60px; }
+  .level-subitem .level-badge.small{
+    width:34px; height:34px; top:6px; font-size:12px;
+    background:var(--bg-1); border-color:var(--line);
+  }
+  .level-subitem.in .level-badge.small{
+    border-color:var(--cyan); color:var(--cyan); box-shadow:0 0 16px var(--cyan-glow);
+  }
+  .sub-panel{
+    background:rgba(23,15,47,0.75); border:1px dashed var(--line); border-radius:18px;
+    padding:clamp(20px,4vw,34px); opacity:0; transform:translateY(30px);
+    transition:opacity .7s ease, transform .7s ease;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+  }
+  .level-subitem.in .sub-panel{ opacity:1; transform:translateY(0); }
+  .sub-tag{ font-size:9px; color:var(--cyan); margin-bottom:12px; letter-spacing:0.04em; }
+  .sub-title{ font-weight:800; font-size:clamp(1.3rem,2.5vw,1.7rem); margin-bottom:10px; color:#fff; }
+  .sub-desc{ font-size:1rem; line-height:1.75; color:var(--text-dim); margin-bottom:28px; max-width:700px; }
+
+  /* Boss Arena Grid */
+  .boss-grid{ display:grid; grid-template-columns:1fr; gap:26px; }
+  @media(min-width:780px){ .boss-grid{ grid-template-columns:1fr 1fr; } }
+  .boss-card{
+    background:var(--bg-2); border:1px solid var(--line); border-radius:16px; overflow:hidden;
+    opacity:0; transform:translateY(30px); transition:opacity .7s ease, transform .7s ease, border-color .3s;
+    display:flex; flex-direction:column;
+  }
+  .boss-card.in{ opacity:1; transform:translateY(0); }
+  .boss-card:hover{ border-color:var(--pink); }
+  .boss-media{ height:200px; overflow:hidden; position:relative; background:var(--bg-0); }
+  .boss-media img{ width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
+  .boss-card:hover .boss-media img{ transform:scale(1.05); }
+  
+  .boss-hp{ padding:16px 18px 0; }
+  .hp-label{ display:flex; justify-content:space-between; font-size:9px; color:var(--danger); margin-bottom:6px; font-weight:700; }
+  .hp-track{ height:14px; background:rgba(255,255,255,0.06); border:2px solid var(--danger); border-radius:4px; overflow:hidden; }
+  .hp-fill{
+    height:100%; width:100%; background:linear-gradient(90deg,#ff8a5a,var(--danger));
+    transition:width 1.8s cubic-bezier(.3,.9,.2,1);
+  }
+  .boss-card.in .hp-fill{ width:14%; }
+
+  .world-hp .hp-label{ color:var(--cyan); }
+  .world-hp .hp-track{ border-color:var(--cyan); }
+  .world-hp .hp-fill{ background:linear-gradient(90deg,var(--purple),var(--cyan)); }
+  .boss-card.in .world-hp .hp-fill{ width:100%; }
+
+  .boss-body{ padding:20px 20px 24px; flex-grow:1; display:flex; flex-direction:column; }
+  .boss-badge-row{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .boss-phase-tag{
+    font-size:8px; padding:3px 7px; border-radius:3px; background:rgba(255,68,85,0.15);
+    border:1px solid var(--danger); color:var(--danger);
+  }
+  .world-phase-tag{
+    font-size:8px; padding:3px 7px; border-radius:3px; background:rgba(71,240,216,0.15);
+    border:1px solid var(--cyan); color:var(--cyan);
+  }
+  .boss-title{ font-weight:800; font-size:1.2rem; margin-bottom:8px; color:#fff; }
+  .boss-desc{ font-size:0.96rem; line-height:1.7; color:var(--text-dim); margin-bottom:18px; }
+  .boss-action-row{ margin-top:auto; display:flex; justify-content:space-between; align-items:center; }
+  
+  .btn-attack{
+    font-size:9px; background:rgba(255,68,85,0.2); border:1px solid var(--danger);
+    color:var(--danger); padding:8px 12px; border-radius:6px;
+    display:inline-flex; align-items:center; gap:6px; transition:all .2s;
+  }
+  /* ---------------- SCILENCEAR SUB-SECTION: SPATIAL MODULES ---------------- */
+  .ar-lab-grid{ display:grid; grid-template-columns:1fr; gap:24px; }
+  @media(min-width:780px){ .ar-lab-grid{ grid-template-columns:1fr 1fr; } }
+  .ar-lab-card{
+    background:var(--bg-2); border:1px solid var(--line); border-radius:16px; overflow:hidden;
+    display:flex; flex-direction:column; transition:border-color .3s, transform .2s;
+    box-shadow:0 12px 30px rgba(0,0,0,0.4);
+  }
+  .ar-lab-card:hover{ border-color:var(--cyan); transform:translateY(-3px); box-shadow:0 15px 35px rgba(71,240,216,0.15); }
+  .ar-lab-media{ height:230px; overflow:hidden; position:relative; background:var(--bg-0); display:flex; align-items:center; justify-content:center; }
+  .ar-lab-media img{ width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
+  .ar-lab-card:hover .ar-lab-media img{ transform:scale(1.05); }
+  .ar-lab-body{ padding:20px 20px 24px; flex-grow:1; display:flex; flex-direction:column; }
+  .ar-lab-badges{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .ar-badge{
+    font-size:8px; padding:3px 7px; border-radius:3px;
+    background:rgba(71,240,216,0.12); border:1px solid var(--cyan); color:var(--cyan); font-weight:700;
+  }
+  .ar-badge.biology{
+    background:rgba(255,79,160,0.12); border-color:var(--pink); color:var(--pink);
+  }
+  .ar-badge.physics{
+    background:rgba(255,204,51,0.12); border-color:var(--gold); color:var(--gold);
+  }
+  .ar-lab-title{ font-weight:800; font-size:1.15rem; color:#fff; margin-bottom:8px; }
+  .ar-lab-desc{ font-size:0.96rem; line-height:1.7; color:var(--text-dim); margin-bottom:16px; }
+  .ar-lab-metric{
+    margin-top:auto; font-size:8.5px; color:var(--text); background:rgba(255,255,255,0.04);
+    border:1px solid var(--line-soft); padding:6px 10px; border-radius:4px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .ar-lab-metric span.hl{ color:var(--cyan); font-weight:700; }
+  .dual-img-wrap{ display:grid; grid-template-columns:1fr 1fr; width:100%; height:100%; background:#0a0518; }
+  .dual-img-wrap img{ width:100%; height:100%; object-fit:contain; padding:6px; }
+
+  /* ---------------- INVENTORY / CORE COMPETENCIES MATRIX ---------------- */
+  .inv-sec{ background:var(--bg-0); }
+  .competencies-block{ margin-bottom:50px; }
+  .comp-title{ font-size:1.3rem; color:#fff; font-weight:800; margin-bottom:20px; }
+  .comp-grid{ display:grid; grid-template-columns:1fr; gap:18px; }
+  @media(min-width:760px){ .comp-grid{ grid-template-columns:repeat(2, 1fr); } }
+  @media(min-width:1080px){ .comp-grid{ grid-template-columns:repeat(3, 1fr); } }
+  .comp-card{
+    background:var(--bg-2); border:1px solid var(--line); border-radius:12px;
+    padding:20px; transition:border-color .2s, transform .2s;
+  }
+  .comp-card:hover{ border-color:var(--cyan); transform:translateY(-3px); }
+  .comp-cat{ font-size:9px; color:var(--cyan); margin-bottom:10px; font-weight:700; letter-spacing:0.04em; }
+  .comp-items{ font-size:0.96rem; line-height:1.65; color:var(--text-dim); }
+
+  /* Skills rarity cards */
+  .rarity-key{ display:flex; flex-wrap:wrap; gap:18px; margin-bottom:24px; }
+  .rk{ display:flex; align-items:center; gap:8px; font-size:9px; color:var(--text-dim); }
+  .rk i{ width:10px; height:10px; border-radius:2px; display:inline-block; }
+  .inv-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:16px; }
+  .slot{
+    font-weight:700; font-size:14.5px; color:var(--text);
+    padding:16px 20px; border-radius:10px; background:var(--bg-2);
+    border:1px solid var(--line); position:relative; transition:all .25s ease;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .slot::before{
+    content:''; position:absolute; top:8px; left:8px; width:7px; height:7px; border-radius:2px;
+  }
+  .slot:hover{ transform:translateY(-4px) scale(1.02); }
+  .slot .sub-note{ font-size:11px; color:var(--text-dim); font-weight:500; }
+  .slot.legendary{ border-color:var(--gold); box-shadow:0 0 0 1px rgba(255,204,51,0.15); }
+  .slot.legendary::before{ background:var(--gold); box-shadow:0 0 8px var(--gold); }
+  .slot.legendary:hover{ box-shadow:0 0 24px rgba(255,204,51,0.45); }
+  .slot.rare{ border-color:var(--purple); }
+  .slot.rare::before{ background:var(--purple); box-shadow:0 0 8px var(--purple); }
+  .slot.rare:hover{ box-shadow:0 0 22px rgba(169,124,255,0.45); }
+  .slot.uncommon{ border-color:var(--cyan); }
+  .slot.uncommon::before{ background:var(--cyan); box-shadow:0 0 8px var(--cyan); }
+  .slot.uncommon:hover{ box-shadow:0 0 22px rgba(71,240,216,0.45); }
+  .slot.common{ border-color:var(--line-soft); }
+  .slot.common::before{ background:var(--text-dim); }
+  .slot.common:hover{ box-shadow:0 0 18px rgba(255,255,255,0.15); }
+
+  /* ---------------- CONTINUE / CONTACT ---------------- */
+  .contact{
+    background:linear-gradient(180deg,var(--bg-1),#030107);
+    text-align:center; border-top:1px solid var(--line-soft);
+  }
+  .contact .kicker{ justify-content:center; }
+  .go-title{ font-weight:900; font-size:clamp(2.2rem,7.5vw,4.2rem); margin-bottom:6px; color:#fff; }
+  .go-countdown{ font-size:12px; color:var(--danger); margin-bottom:14px; letter-spacing:0.06em; }
+  .go-sub2{ font-size:11px; color:var(--gold); margin-bottom:24px; letter-spacing:0.05em; }
+  .contact-sub{ color:var(--text-dim); max-width:580px; margin:0 auto 35px; font-size:1.1rem; line-height:1.75; }
+  
+  .contact-actions{ display:flex; flex-wrap:wrap; gap:16px; justify-content:center; margin-bottom:45px; }
+  .insert-coin{ animation:pulseCoin 1.8s ease-in-out infinite; }
+  @keyframes pulseCoin{ 0%,100%{ filter:brightness(1);} 50%{ filter:brightness(1.25); box-shadow:0 0 35px rgba(255,79,160,0.8); } }
+  
+  .contact-meta-cards{
+    display:grid; grid-template-columns:1fr; gap:14px; max-width:700px; margin:0 auto 40px;
+  }
+  @media(min-width:600px){ .contact-meta-cards{ grid-template-columns:repeat(3, 1fr); } }
+  .cm-box{
+    background:var(--bg-2); border:1px solid var(--line-soft); border-radius:10px;
+    padding:14px; display:flex; flex-direction:column; gap:4px;
+  }
+  .cm-box .label{ font-size:8.5px; color:var(--cyan); }
+  .cm-box .val{ font-size:11px; color:#fff; font-weight:700; word-break:break-all; }
+
+  .foot-row{
+    border-top:1px solid var(--line-soft); padding-top:28px;
+    display:flex; flex-direction:column; gap:12px; align-items:center;
+    font-size:9.5px; color:var(--text-dim);
+  }
+  @media(min-width:640px){ .foot-row{ flex-direction:row; justify-content:space-between; } }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *, *::before, *::after{
+      animation-duration:0.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:0.001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== BOOT SCREEN ===================== -->
+<div id="boot">
+  <div class="boot-box">
+    <div class="boot-header">
+      <div class="boot-lights">
+        <span class="boot-dot r"></span>
+        <span class="boot-dot y"></span>
+        <span class="boot-dot g"></span>
+      </div>
+      <span class="pixel">UNITY 6 RUNTIME CONSOLE // ASHEHAR.ENGINE</span>
+    </div>
+    <div id="boot-lines" class="pixel"></div>
+  </div>
+  <div id="boot-skip" class="pixel">PRESS ANYWHERE OR HIT [SPACE / ESC] TO LAUNCH</div>
+</div>
+
+<!-- ===================== GAMING HUD ===================== -->
+<header id="hud">
+  <div class="hud-main">
+    <div class="hud-player-slot">
+      <div class="hud-avatar-frame">
+        <div class="hud-avatar pixel">MA</div>
+      </div>
+      <div class="hud-meta">
+        <div class="hud-name orbi">
+          MUHAMMED <span class="glow">ASHEHAR</span> P N
+        </div>
+        <div class="hud-level-badge pixel" id="hudLevel">
+          LVL 00 // HERO
+        </div>
+      </div>
+    </div>
+
+    <nav class="hud-nav pixel" aria-label="Quick Nav">
+      <a href="#experience">EXPERIENCE</a>
+      <a href="#work">LEVEL SELECT</a>
+      <a href="#systems">BOSS FIGHT</a>
+      <a href="#about">CHARACTER SHEET</a>
+      <a href="#competencies">COMPETENCIES</a>
+      <a href="#contact">CONTINUE</a>
+    </nav>
+
+    <div class="hud-actions">
+      <div class="hud-stat-pill fps" title="Live Render Frame Rate">
+        <span class="dot"></span>
+        <span id="fpsCount">60 FPS</span>
+      </div>
+
+      <button class="btn-audio pixel muted" id="audioToggle" title="Toggle 8-bit Sound Effects (M)">
+        <span class="sound-waves">
+          <span class="sw-bar"></span>
+          <span class="sw-bar"></span>
+          <span class="sw-bar"></span>
+        </span>
+        <span id="audioLabel">SFX: OFF</span>
+      </button>
+
+      <a class="hud-cta pixel" href="mailto:azhar984629@gmail.com" id="hudEmailBtn">EMAIL</a>
+    </div>
+  </div>
+  <div id="xpbar"><div id="xpbar-fill"></div></div>
+</header>
+
+<div id="toasts" aria-live="polite"></div>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero" id="hero" data-level-label="LVL 00 // HERO">
+  <canvas id="stars"></canvas>
+  <div class="grid-floor"></div>
+
+  <div class="wrap hero-inner">
+    <div class="holo-card-wrap" data-reveal>
+      <div class="card player-card" id="playerCard">
+        <div class="card-sheen"></div>
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        
+        <p class="pc-eyebrow pixel">NEW GAME // PLAYER PROFILE LOADED</p>
+        <h1 class="pc-name orbi">MUHAMMED<br>ASHEHAR P N</h1>
+        
+        <p class="pc-class">
+          <span class="lvl pixel">LVL 2026</span>
+          <span>VR Developer · Unity Game Developer · AR/VR Specialist</span>
+        </p>
+
+        <div class="active-quest-pill pixel">
+          <span class="dot"></span>
+          <span>CURRENT QUEST: VR DEVELOPER INTERN @ ASAP KERALA (2026 – PRESENT)</span>
+        </div>
+
+        <p class="pc-desc">
+          Computer Science and Engineering graduate with hands-on production experience in Unity, C#, Virtual Reality (VR), Augmented Reality (AR), and mobile game development. Developing immersive VR applications for Meta Quest headsets using OpenXR and Unity XR Interaction Toolkit. Independently built and published 3D mobile games and AR suites.
+        </p>
+
+        <div class="pc-contact-pills pixel">
+          <a class="cpill" href="tel:+919846293685">📞 <span>+91 9846293685</span></a>
+          <a class="cpill" href="mailto:azhar984629@gmail.com">✉️ <span>azhar984629@gmail.com</span></a>
+          <div class="cpill">📍 <span>Cheruthuruthi, Thrissur, Kerala</span></div>
+        </div>
+
+        <div class="pc-highlights pixel">
+          <div class="hl-chip">🎮 <span>2 PUBLISHED GAMES</span> GOOGLE PLAY</div>
+          <div class="hl-chip">🥽 <span>META QUEST</span> OPENXR &amp; XRITK</div>
+          <div class="hl-chip">👓 <span>VUFORIA &amp; ARCORE</span> AR APPS</div>
+          <div class="hl-chip">⚡ <span>UNITY 6</span> OPTIMIZATION</div>
+        </div>
+
+        <div class="pc-actions">
+          <a class="btn btn-primary pixel" href="#experience" id="btnStartGame">▶ START QUEST</a>
+          <a class="btn btn-ghost pixel" href="https://www.linkedin.com/in/muhammed-ashehar-p-n98206b374" target="_blank" rel="noopener">LINKEDIN ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-cue pixel"><span class="box"></span><span>SCROLL TO ADVANCE</span></div>
+</section>
+
+<!-- ===================== PROFESSIONAL EXPERIENCE (ASAP KERALA) ===================== -->
+<section class="exp-sec section-pad" id="experience" data-level-label="LVL 01 // EXPERIENCE">
+  <div class="wrap">
+    <p class="kicker pixel">Active Career Quest</p>
+    <h2 class="sec-title orbi">Professional Experience</h2>
+    <p class="sec-sub">Production-grade VR development, interactive 3D spatial environments, and hardware optimization.</p>
+
+    <div class="exp-card" data-reveal>
+      <div class="exp-header">
+        <div class="exp-role-block">
+          <h3 class="orbi">VR Developer Intern</h3>
+          <div class="exp-company">
+            <span>ASAP Kerala</span>
+            <span class="pixel" style="font-size:8.5px; color:var(--text-dim);">[GOVT. OF KERALA INITIATIVE]</span>
+          </div>
+        </div>
+        <div class="exp-duration pixel">2026 – PRESENT // ACTIVE</div>
+      </div>
+
+      <ul class="exp-list">
+        <li>Currently developing immersive <strong>Virtual Reality applications and interactive spatial experiences</strong> using Unity and C#.</li>
+        <li>Architecting VR applications for <strong>Meta Quest headsets</strong> leveraging <strong>OpenXR</strong> and <strong>Unity XR Interaction Toolkit (XRI)</strong>.</li>
+        <li>Implementing responsive VR interactions utilizing <strong>hand tracking and 6-DOF motion controllers</strong> for seamless user immersion.</li>
+        <li>Designing and engineering interactive <strong>3D spatial VR UI systems</strong> tailored specifically for head-mounted display ergonomics.</li>
+        <li>Modeling, texturing, and integrating custom 3D assets, realistic environments, and interactive scene objects using <strong>Blender and Unity</strong>.</li>
+        <li>Applying strict <strong>Object-Oriented Programming (OOP) and component-based architecture</strong> to deliver modular, scalable, and maintainable VR codebases.</li>
+        <li>Profiling, debugging, and optimizing VR applications for <strong>real-time stereoscopic 72/90/120 FPS rendering</strong>, interaction reliability, and low latency.</li>
+      </ul>
+
+      <div class="tech-pills-row pixel">
+        <span class="tech-pill">META QUEST</span>
+        <span class="tech-pill">OPENXR</span>
+        <span class="tech-pill">XR INTERACTION TOOLKIT</span>
+        <span class="tech-pill">HAND TRACKING</span>
+        <span class="tech-pill">UNITY &amp; C#</span>
+        <span class="tech-pill">BLENDER</span>
+        <span class="tech-pill">SPATIAL UI</span>
+        <span class="tech-pill">PERFORMANCE PROFILING</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEVEL SELECT (PROJECTS) ===================== -->
+<section class="level-select section-pad" id="work" data-level-label="LVL 02 // PROJECTS">
+  <div class="wrap">
+    <p class="kicker pixel">Level Select</p>
+    <h2 class="sec-title orbi">Shipped Projects &amp; Worlds</h2>
+    <p class="sec-sub">Commercial mobile games published on Google Play, interactive AR learning platforms, and custom gameplay state machines.</p>
+
+    <div class="level-map" id="levelMap">
+      <div id="trackFill"></div>
+      <div id="trackMarker"></div>
+
+      <!-- PROJECT 01: SEA OF DREAMS -->
+      <div class="level-item" data-track-item>
+        <div class="level-badge"><span class="pixel">01</span></div>
+        <article class="proj-card holo-tilt">
+          <div class="proj-media">
+            <span class="media-tag pixel">LIVE ON GOOGLE PLAY</span>
+            <img src="./images/sea-of-dreams-icon.jpg" 
+                 alt="Sea of Dreams - 3D Open-World Mobile Pirate Adventure Cover Art" loading="lazy">
+          </div>
+          <div class="proj-body">
+            <div class="proj-level pixel">LEVEL 01 // SEA OF DREAMS</div>
+            <h3 class="proj-title orbi">3D Open-World Mobile Pirate Adventure</h3>
+            <p class="proj-tagline">Solo-developed commercial survival game for Android</p>
+            
+            <ul class="proj-bullets">
+              <li>Independently developed and published an open-world 3D mobile adventure using <strong>Unity and C#</strong> for Android.</li>
+              <li>Engineered core gameplay systems including dynamic <strong>ship movement, sailing physics, player combat (melee &amp; ranged attacks)</strong>, quest triggers, and boss encounters.</li>
+              <li>Constructed gameplay logic using <strong>component-based and object-oriented architecture</strong> for maximum reusability.</li>
+              <li>Implemented <strong>state-driven enemy AI</strong> to dictate behavioral transitions (patrol, detection, attack combos, retreat).</li>
+              <li>Utilized <strong>Unity Profiler</strong> to analyze CPU, GPU, memory leaks, and draw calls; applied <strong>occlusion culling, batching, texture compression</strong>, and custom shaders.</li>
+              <li>Authored custom 3D models and island environments in <strong>Blender</strong> and managed large binary assets with <strong>Git LFS</strong>.</li>
+            </ul>
+
+            <div class="proj-chips">
+              <span class="chip pixel">UNITY 6</span>
+              <span class="chip pixel">C#</span>
+              <span class="chip pixel">OPEN WORLD</span>
+              <span class="chip pixel">BLENDER</span>
+              <span class="chip pixel">GIT LFS</span>
+              <span class="chip pixel">PROFILING</span>
+            </div>
+            <div class="proj-links">
+              <a class="play-btn pixel" href="https://play.google.com/store/apps/details?id=com.amm.seaofdreams" target="_blank" rel="noopener">▶ PLAY ON GOOGLE PLAY</a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- SUBITEM: BOSS FIGHT & LIGHTING (SEA OF DREAMS DEEP-DIVE) -->
+      <div class="level-subitem" id="systems" data-track-item data-level-label="LVL 02b // BOSS FIGHT">
+        <div class="level-badge small"><span class="pixel">&#9881;</span></div>
+        <div class="sub-panel">
+          <div class="sub-tag pixel">SEA OF DREAMS // ENGINE DEEP-DIVE</div>
+          <h3 class="sub-title orbi">Combat State Machine &amp; 24H Celestial Sky</h3>
+          <p class="sub-desc">Two custom technical systems engineered from scratch in C# to deliver console-grade mechanics under mobile performance budgets.</p>
+          
+          <div class="boss-grid">
+            <!-- MagmaBoss AI Fight -->
+            <div class="boss-card" data-boss id="bossMagma">
+              <div class="boss-media">
+                <img src="./images/magmaboss-fight.jpg" alt="MagmaBoss AI Boss Fight in Unity Editor" loading="lazy">
+              </div>
+              <div class="boss-hp">
+                <div class="hp-label">
+                  <span id="bossNameLabel">MAGMABOSS HP</span>
+                  <span id="bossStatusLabel">ENGAGED (14%)</span>
+                </div>
+                <div class="hp-track"><div class="hp-fill" id="bossHpFill"></div></div>
+              </div>
+              <div class="boss-body">
+                <div class="boss-badge-row">
+                  <span class="boss-phase-tag pixel">AI STATE MACHINE</span>
+                  <span class="boss-phase-tag pixel">MULTI-PHASE</span>
+                  <span class="boss-phase-tag pixel">COLLISION MATH</span>
+                </div>
+                <h4 class="boss-title orbi">Multi-Phase MagmaBoss Combat</h4>
+                <p class="boss-desc">
+                  An AI boss with distinct behavioral states (Patrol, Acquire Target, Telegraph Attack, Enrage). Attack hitboxes use predicted trajectory math and pooled particle systems to stay allocation-free.
+                </p>
+                <div class="boss-action-row">
+                  <button class="btn-attack pixel" id="btnAttackBoss">⚔️ ATTACK BOSS</button>
+                  <span class="pixel" style="font-size:8px; color:var(--text-dim);" id="bossHitCount">HITS: 0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Day-Night Lighting Cycle -->
+            <div class="boss-card" data-boss>
+              <div class="boss-media">
+                <img src="./images/day-night-cycle.jpg" alt="Day-Night Lighting Cycle Inspector in Unity" loading="lazy">
+              </div>
+              <div class="boss-hp world-hp">
+                <div class="hp-label"><span>LIGHTING CYCLE</span><span>24H TIMELINE</span></div>
+                <div class="hp-track"><div class="hp-fill"></div></div>
+              </div>
+              <div class="boss-body">
+                <div class="boss-badge-row">
+                  <span class="world-phase-tag pixel">ATMOSPHERIC SHADER</span>
+                  <span class="world-phase-tag pixel">CELESTIAL ARC</span>
+                  <span class="world-phase-tag pixel">PERF-BATCHED</span>
+                </div>
+                <h4 class="boss-title orbi">Atmospheric Day/Night Cycle</h4>
+                <p class="boss-desc">
+                  Smooth sun/moon trajectory system with dynamic directional rotation, ambient gradient curves, and fog density interpolation. Uses MaterialPropertyBlocks to prevent GPU material instantiation on mobile.
+                </p>
+                <div class="boss-action-row">
+                  <span class="pixel" style="font-size:8.5px; color:var(--cyan);">0 DRAW CALL SPIKES</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECT 02: SCIENCE AR -->
+      <div class="level-item" data-track-item>
+        <div class="level-badge"><span class="pixel">02</span></div>
+        <article class="proj-card rev holo-tilt">
+          <div class="proj-media" id="scilencearMedia">
+            <span class="media-tag pixel">AUGMENTED REALITY · INTERACTIVE SUITE</span>
+            
+            <div class="media-toggle-tabs">
+              <button class="tab-btn pixel active" id="tabImg">APP LOGO</button>
+              <button class="tab-btn pixel" id="tab3D">3D MESH</button>
+            </div>
+
+            <div class="heart-canvas-wrap" id="heartView" style="display:none;">
+              <canvas id="heartCanvas"></canvas>
+              <div class="heart-hud-overlay">
+                <div class="bpm-badge pixel"><span class="heart-dot"></span>72 BPM PULSE</div>
+                <div class="rotate-hint pixel">DRAG TO ROTATE 3D MESH</div>
+              </div>
+            </div>
+
+            <img id="heartImg" src="./images/scilencear-logo.jpg" 
+                 alt="SciLenceAR Official App Logo" style="display:block; object-fit:contain; background:#ffffff; padding:20px; border-radius:12px; width:100%; height:100%;" loading="lazy">
+          </div>
+          <div class="proj-body">
+            <div class="proj-level pixel">LEVEL 02 // SCIENCE AR</div>
+            <h3 class="proj-title orbi">Interactive Educational AR Application</h3>
+            <p class="proj-tagline">Curriculum-aligned spatial visualization for science education</p>
+            
+            <ul class="proj-bullets">
+              <li>Developed an educational augmented reality mobile application using <strong>Unity and Vuforia</strong> for interactive 3D STEM models.</li>
+              <li>Implemented <strong>image target recognition</strong> to detect physical textbook markers and display corresponding 3D physics, chemistry, and biology content.</li>
+              <li>Built intuitive <strong>mobile touch controls, object scaling/rotation, and camera-based AR UI</strong> panels.</li>
+              <li>Integrated animated 3D anatomical models (interactive heart cross-section with labeled chambers, photosynthesis simulation).</li>
+              <li>Benchmarked tracking stability and real-time performance across varying lighting conditions and mobile hardware.</li>
+            </ul>
+
+            <div class="proj-chips">
+              <span class="chip pixel">UNITY</span>
+              <span class="chip pixel">VUFORIA</span>
+              <span class="chip pixel">IMAGE TARGETS</span>
+              <span class="chip pixel">C#</span>
+              <span class="chip pixel">TOUCH UI</span>
+            </div>
+            <div class="proj-links">
+              <span class="locked-note pixel">🔒 EDUCATIONAL DEPLOYMENT · AR STEM</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- SUBITEM: SCILENCEAR STEM LABS & SPATIAL MODULES -->
+      <div class="level-subitem" id="scilencear-labs" data-track-item data-level-label="LVL 02b // AR STEM LABS">
+        <div class="level-badge small"><span class="pixel">🔬</span></div>
+        <div class="sub-panel">
+          <div class="sub-tag pixel">SCILENCEAR // INTERACTIVE SPATIAL MODULES</div>
+          <h3 class="sub-title orbi">Classroom-Deployed Augmented Reality Labs</h3>
+          <p class="sub-desc">Explore the live AR curriculum modules engineered in Unity &amp; Vuforia — from real-time gravitational physics to anatomical heart dissection and solar photosynthesis.</p>
+          
+          <div class="ar-lab-grid">
+            <!-- Lab 1: Real-time 3D Heart Anatomy -->
+            <div class="ar-lab-card holo-tilt" data-reveal>
+              <div class="ar-lab-media">
+                <img src="./images/scilencear-heart-ar.jpg" alt="SciLenceAR Anatomical Heart in Real Space" loading="lazy">
+              </div>
+              <div class="ar-lab-body">
+                <div class="ar-lab-badges">
+                  <span class="ar-badge biology pixel">BIOLOGY</span>
+                  <span class="ar-badge pixel">3D ANATOMY</span>
+                  <span class="ar-badge pixel">REAL-TIME LABELS</span>
+                </div>
+                <h4 class="ar-lab-title orbi">Spatial Cardiac Anatomy in Real Space</h4>
+                <p class="ar-lab-desc">
+                  Superimposes an anatomically accurate human heart with cross-section dissection onto physical desks. Real-time floating billboard labels identify chambers, arteries, and valves (Aorta, Vena Cava, Pulmonary Artery, Atria, and Ventricles) from any viewing angle.
+                </p>
+                <div class="ar-lab-metric pixel">
+                  <span>TRACKING MODE</span>
+                  <span class="hl">6-DOF PLANE ANCHOR</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lab 2: Planetary Gravity Physics -->
+            <div class="ar-lab-card holo-tilt" data-reveal>
+              <div class="ar-lab-media">
+                <img src="./images/scilencear-physics-gravity.jpg" alt="SciLenceAR Gravitational Acceleration Simulation" loading="lazy">
+              </div>
+              <div class="ar-lab-body">
+                <div class="ar-lab-badges">
+                  <span class="ar-badge physics pixel">PHYSICS</span>
+                  <span class="ar-badge pixel">GRAVITY MATH</span>
+                  <span class="ar-badge pixel">SPATIAL TARGETS</span>
+                </div>
+                <h4 class="ar-lab-title orbi">Multi-World Gravitational Acceleration</h4>
+                <p class="ar-lab-desc">
+                  Simulates comparative gravitational acceleration on physical classroom floors in real time (Earth a=9.8, Moon a=1.62, Jupiter a=24.79, Mars a=3.7 m/s²), letting students test free-fall physics hands-on.
+                </p>
+                <div class="ar-lab-metric pixel">
+                  <span>PHYSICS ENGINE</span>
+                  <span class="hl">VERLET INTEGRATION</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lab 3: Photosynthesis & Solar Ray Lab -->
+            <div class="ar-lab-card holo-tilt" data-reveal>
+              <div class="ar-lab-media">
+                <img src="./images/scilencear-photosynthesis.jpg" alt="SciLenceAR Photosynthesis Solar Simulation" loading="lazy">
+              </div>
+              <div class="ar-lab-body">
+                <div class="ar-lab-badges">
+                  <span class="ar-badge biology pixel">BIOLOGY</span>
+                  <span class="ar-badge pixel">PARTICLE FLOW</span>
+                  <span class="ar-badge pixel">TOUCH INPUT</span>
+                </div>
+                <h4 class="ar-lab-title orbi">Solar Ray &amp; Chemical Reaction Cycles</h4>
+                <p class="ar-lab-desc">
+                  Places an interactive AR plant on classroom desks with a floating sun ("Tap on the Sun"). Drives dynamic particle pathways visualizing the conversion of Carbon Dioxide (CO₂) and water into Oxygen (O₂) and Glucose (C₆H₁₂O₆).
+                </p>
+                <div class="ar-lab-metric pixel">
+                  <span>SIMULATION TYPE</span>
+                  <span class="hl">DYNAMIC PARTICLE CYCLES</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lab 4: Gamified STEM UI & Chapter Navigation -->
+            <div class="ar-lab-card holo-tilt" data-reveal>
+              <div class="ar-lab-media">
+                <div class="dual-img-wrap">
+                  <img src="./images/scilencear-ui-subjects.jpg" alt="SciLenceAR Subject Selection Screen" loading="lazy">
+                  <img src="./images/scilencear-ui-biology.jpg" alt="SciLenceAR Biology Chapter Screen" loading="lazy">
+                </div>
+              </div>
+              <div class="ar-lab-body">
+                <div class="ar-lab-badges">
+                  <span class="ar-badge pixel">UNITY UI</span>
+                  <span class="ar-badge pixel">PROGRESS TRACKER</span>
+                  <span class="ar-badge pixel">GAMIFIED HUB</span>
+                </div>
+                <h4 class="ar-lab-title orbi">Gamified Science Curriculum Hub</h4>
+                <p class="ar-lab-desc">
+                  Mobile touch-optimized navigation system featuring modular subject selection (Physics, Chemistry, Biology), chapter progress tracking (e.g. Biology 33% progress bar), and user profile state management.
+                </p>
+                <div class="ar-lab-metric pixel">
+                  <span>UI SYSTEM</span>
+                  <span class="hl">UNITY CANVAS &amp; EVENT SYSTEM</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECT 03: GLIDING BIRD 3D -->
+      <div class="level-item" data-track-item>
+        <div class="level-badge"><span class="pixel">03</span></div>
+        <article class="proj-card holo-tilt">
+          <div class="proj-media">
+            <span class="media-tag pixel">LIVE ON GOOGLE PLAY</span>
+            <img src="./images/gliding-bird-logo.jpg" alt="Gliding Bird 3D - Official Game Icon" loading="lazy">
+          </div>
+          <div class="proj-body">
+            <div class="proj-level pixel">LEVEL 03 // GLIDING BIRD</div>
+            <h3 class="proj-title orbi">3D Mobile Arcade Flight Game</h3>
+            <p class="proj-tagline">Endless procedural arcade runner published on Google Play</p>
+            
+            <ul class="proj-bullets">
+              <li>Co-developed and published a 3D mobile arcade game using <strong>Unity and C#</strong> for Android under WortexStudio.</li>
+              <li>Engineered flight mechanics, <strong>procedural obstacle generation, collision detection</strong>, scoring multipliers, and game-state managers.</li>
+              <li>Collaborated using <strong>Git</strong> for version control, branching, merge conflict resolution, and release workflows.</li>
+              <li>Conducted device profiling, memory garbage collection reduction, and preparation of production <strong>Android App Bundles (AAB)</strong>.</li>
+            </ul>
+
+            <div class="proj-chips">
+              <span class="chip pixel">UNITY</span>
+              <span class="chip pixel">C#</span>
+              <span class="chip pixel">PROCEDURAL</span>
+              <span class="chip pixel">GIT COLLAB</span>
+              <span class="chip pixel">ANDROID SDK</span>
+            </div>
+            <div class="proj-links">
+              <a class="play-btn pixel" href="https://play.google.com/store/apps/details?id=com.wortexstudio.glidingbird3d" target="_blank" rel="noopener">▶ PLAY ON GOOGLE PLAY</a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- PROJECT 04: AR AWARENESS APPLICATION -->
+      <div class="level-item" data-track-item>
+        <div class="level-badge"><span class="pixel">04</span></div>
+        <article class="proj-card rev holo-tilt">
+          <div class="proj-media" style="background:#040208;">
+            <span class="media-tag pixel">AUGMENTED REALITY · VUFORIA</span>
+            <img src="./images/ar-awareness-logo.jpg" 
+                 alt="AR Awareness Application - Official Emblem Logo" 
+                 style="object-fit:contain; padding:16px; width:100%; height:100%;" loading="lazy">
+          </div>
+          <div class="proj-body">
+            <div class="proj-level pixel">LEVEL 04 // AR AWARENESS</div>
+            <h3 class="proj-title orbi">AR Awareness Application</h3>
+            <p class="proj-tagline">Marker-based spatial information visualization tool</p>
+            
+            <ul class="proj-bullets">
+              <li>Developed a <strong>Unity and Vuforia-based AR application</strong> for recognizing physical image targets and rendering interactive 3D informational overlays.</li>
+              <li>Implemented instant target detection, <strong>3D spatial object placement, user touch interactions</strong>, and a responsive mobile AR UI.</li>
+              <li>Rigorously stress-tested and improved target tracking reliability across challenging angles, occlusions, and varied environmental lighting conditions.</li>
+            </ul>
+
+            <div class="proj-chips">
+              <span class="chip pixel">UNITY</span>
+              <span class="chip pixel">VUFORIA</span>
+              <span class="chip pixel">AR TRACKING</span>
+              <span class="chip pixel">MOBILE UI</span>
+            </div>
+            <div class="proj-links">
+              <span class="locked-note pixel">🔒 AR DEMO · SPATIAL TARGETS</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CHARACTER SHEET (STATS + EDUCATION + COURSEWORK) ===================== -->
+<section class="stats-sec section-pad" id="about" data-level-label="LVL 03 // CHARACTER SHEET">
+  <div class="wrap">
+    <p class="kicker pixel">Character Sheet</p>
+    <h2 class="sec-title orbi">Stats, Education &amp; Background</h2>
+    <p class="sec-sub">Computer Science &amp; Engineering foundation combined with Mechanical Engineering discipline and academic rigor.</p>
+
+    <!-- Bio & Stats Bars -->
+    <div class="stats-grid">
+      <div class="bio" data-reveal>
+        <p>I'm a <strong>VR &amp; Unity Developer</strong> based in Thrissur, Kerala with production experience in <strong>Virtual Reality, Augmented Reality, and mobile game engineering</strong>. I build software designed to run at maximum fidelity on target hardware — whether it's a 90 FPS Meta Quest headset or a mid-range Android phone.</p>
+        <p>My technical focus centers on <strong>gameplay programming, state machines, physics mechanics, CPU/GPU profiling</strong>, and building modular systems with component-based architecture in C#.</p>
+      </div>
+      
+      <div class="stat-bars" data-reveal>
+        <div class="bar-row">
+          <div class="bar-top"><span class="bar-name">Unity Engine &amp; C# (.NET/Mono)</span><span class="bar-val pixel" data-count="95">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-w="95"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span class="bar-name">VR Development (Meta Quest / OpenXR / XRI)</span><span class="bar-val pixel" data-count="90">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-w="90"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span class="bar-name">AR Engineering (Vuforia / ARCore / Image Tracking)</span><span class="bar-val pixel" data-count="88">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-w="88"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span class="bar-name">Mobile Profiling &amp; Draw Call Optimization</span><span class="bar-val pixel" data-count="92">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-w="92"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span class="bar-name">Gameplay Architecture &amp; AI State Machines</span><span class="bar-val pixel" data-count="88">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-w="88"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Education Timeline (3 Tiers from Resume) -->
+    <div data-reveal>
+      <h3 class="edu-header-title orbi">Academic Milestones</h3>
+      <div class="edu-grid">
+        <!-- B.Tech -->
+        <div class="edu-card">
+          <div class="edu-tier pixel">DEGREE // GRADUATION</div>
+          <div class="edu-deg">Bachelor of Technology (B.Tech)</div>
+          <div class="edu-inst">Computer Science &amp; Engineering<br><strong>A. P. J. Abdul Kalam Technological University (KTU)</strong>, Kerala</div>
+          <div class="edu-score pixel">2022 – 2026 · FIRST CLASS</div>
+        </div>
+
+        <!-- Diploma -->
+        <div class="edu-card">
+          <div class="edu-tier pixel">DIPLOMA // ENGINEERING</div>
+          <div class="edu-deg">Diploma in Mechanical Engineering</div>
+          <div class="edu-inst">State Board of Technical Education, Kerala</div>
+          <div class="edu-score pixel">CGPA: 7.21 / 10 · 2022 PASS</div>
+        </div>
+
+        <!-- THSLC -->
+        <div class="edu-card">
+          <div class="edu-tier pixel">TECHNICAL HIGHER SECONDARY</div>
+          <div class="edu-deg">THSLC Certificate</div>
+          <div class="edu-inst">Technical High School (THS) Shoranur, Kerala</div>
+          <div class="edu-score pixel">DISTINCTION · 92% (2019)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Relevant Coursework & Languages Split -->
+    <div class="coursework-lang-grid" data-reveal>
+      <div class="info-sub-box">
+        <div class="info-sub-title pixel">RELEVANT ACADEMIC COURSEWORK</div>
+        <div class="course-chips">
+          <span class="course-chip">Data Structures &amp; Algorithms</span>
+          <span class="course-chip">Object-Oriented Programming (OOP)</span>
+          <span class="course-chip">Operating Systems</span>
+          <span class="course-chip">Computer Networks</span>
+          <span class="course-chip">Software Testing &amp; QA</span>
+          <span class="course-chip">Software Engineering</span>
+          <span class="course-chip">Problem Solving using Programming</span>
+          <span class="course-chip">Soft Computing</span>
+        </div>
+      </div>
+
+      <div class="info-sub-box">
+        <div class="info-sub-title pixel">LANGUAGES SPOKEN</div>
+        <div class="lang-rows">
+          <div class="lang-item">
+            <span>English</span>
+            <span class="badge pixel">PROFESSIONAL WORKING</span>
+          </div>
+          <div class="lang-item">
+            <span>Malayalam</span>
+            <span class="badge pixel">NATIVE SPEAKER</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================== INVENTORY / CORE COMPETENCIES MATRIX ===================== -->
+<section class="inv-sec section-pad" id="competencies" data-level-label="LVL 04 // COMPETENCIES">
+  <div class="wrap">
+    <p class="kicker pixel">Arsenal &amp; Specs</p>
+    <h2 class="sec-title orbi">Core Competencies Matrix</h2>
+    <p class="sec-sub">Software engineering discipline, architectural design patterns, graphics optimization, and deployment tooling.</p>
+
+    <!-- 6 Competencies Cards (From Resume) -->
+    <div class="competencies-block" data-reveal>
+      <div class="comp-grid">
+        <div class="comp-card">
+          <div class="comp-cat pixel">SOFTWARE ENGINEERING</div>
+          <div class="comp-items">Object-Oriented Design, Component-Based Architecture, Modular Programming, Debugging, Testing, Code Optimization</div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-cat pixel">DESIGN PATTERNS</div>
+          <div class="comp-items">Singleton, Factory, Observer, State Machine, Event-Driven Architecture</div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-cat pixel">GAME PROGRAMMING</div>
+          <div class="comp-items">Gameplay Systems, Game States, Enemy AI, Physics, Collision Detection, UI Systems, Input Handling</div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-cat pixel">VR / AR DEVELOPMENT</div>
+          <div class="comp-items">VR Interaction, AR Tracking, 3D Object Interaction, Immersive Experiences, Real-Time 3D Applications, Hand Tracking</div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-cat pixel">PERFORMANCE OPTIMIZATION</div>
+          <div class="comp-items">CPU/GPU Profiling, Memory Optimization, Garbage Collection Awareness, Draw Call Reduction, Texture Optimization, Mobile Performance</div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-cat pixel">DEVELOPMENT WORKFLOW</div>
+          <div class="comp-items">Git, GitHub, Git LFS, Version Control, Code Reviews, Build Management, Android Deployment</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Technical Skills by Rarity -->
+    <div data-reveal id="skills">
+      <div class="rarity-key">
+        <span class="rk pixel"><i style="background:var(--gold); box-shadow:0 0 8px var(--gold);"></i> LEGENDARY // Core Engine &amp; Programming</span>
+        <span class="rk pixel"><i style="background:var(--purple); box-shadow:0 0 8px var(--purple);"></i> RARE // Specialized VR/AR</span>
+        <span class="rk pixel"><i style="background:var(--cyan); box-shadow:0 0 8px var(--cyan);"></i> UNCOMMON // Graphics &amp; Optimization</span>
+        <span class="rk pixel"><i style="background:var(--text-dim)"></i> COMMON // Tooling &amp; Platforms</span>
+      </div>
+
+      <div class="inv-grid">
+        <div class="slot legendary">
+          <span>Unity Engine &amp; Unity 6</span>
+          <span class="sub-note">Unity UI, 2D/3D, Animation, Particles</span>
+        </div>
+        <div class="slot legendary">
+          <span>C# Programming</span>
+          <span class="sub-note">OOP, Component Design, State Machines</span>
+        </div>
+        <div class="slot legendary">
+          <span>C &amp; Java (Basic)</span>
+          <span class="sub-note">Foundational DSA &amp; Memory Management</span>
+        </div>
+        <div class="slot rare">
+          <span>Meta Quest &amp; OpenXR</span>
+          <span class="sub-note">Unity XR Interaction Toolkit (XRI)</span>
+        </div>
+        <div class="slot rare">
+          <span>Hand Tracking &amp; Controllers</span>
+          <span class="sub-note">6-DOF Motion Input, Spatial VR UI</span>
+        </div>
+        <div class="slot rare">
+          <span>Vuforia Engine &amp; AR Foundation</span>
+          <span class="sub-note">Image Target Tracking &amp; Plane Detection</span>
+        </div>
+        <div class="slot rare">
+          <span>Firebase &amp; Cloud Firestore</span>
+          <span class="sub-note">Real-time DB Sync &amp; Auth</span>
+        </div>
+        <div class="slot uncommon">
+          <span>Unity Profiler (CPU/GPU)</span>
+          <span class="sub-note">Frame Rate &amp; Memory Leak Analysis</span>
+        </div>
+        <div class="slot uncommon">
+          <span>Draw Call &amp; Occlusion Culling</span>
+          <span class="sub-note">Static/Dynamic Batching, Texture Compression</span>
+        </div>
+        <div class="slot uncommon">
+          <span>Shader Graph &amp; VFX Graph</span>
+          <span class="sub-note">Custom MaterialPropertyBlocks</span>
+        </div>
+        <div class="slot common">
+          <span>Git, GitHub &amp; Git LFS</span>
+          <span class="sub-note">Branching, Merge, Large Binary Assets</span>
+        </div>
+        <div class="slot common">
+          <span>Blender 3D Asset Creation</span>
+          <span class="sub-note">Low-Poly Modeling, Rigging, Unity Export</span>
+        </div>
+        <div class="slot common">
+          <span>Android Studio &amp; SDK</span>
+          <span class="sub-note">Keystore Signing, AAB Bundles, Deploy</span>
+        </div>
+        <div class="slot common">
+          <span>Multiplatform Target Builds</span>
+          <span class="sub-note">Meta Quest, Android, Windows, macOS</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================== CONTINUE / CONTACT ===================== -->
+<section class="contact section-pad" id="contact" data-level-label="LVL 05 // CONTINUE?">
+  <div class="wrap">
+    <p class="kicker pixel">Final Level</p>
+    <h2 class="go-title orbi">CONTINUE?</h2>
+    <div class="go-countdown pixel" id="countdownTimer">CONTINUE IN 9</div>
+    <p class="go-sub2 pixel">INSERT COIN TO START A CONVERSATION</p>
+    
+    <p class="contact-sub">
+      Looking for a passionate <strong>VR Developer, Unity Game Developer, or AR/VR Engineer</strong> ready to build responsive, performance-optimized real-time interactive applications? Let's connect.
+    </p>
+
+    <div class="contact-meta-cards pixel" data-reveal>
+      <div class="cm-box">
+        <span class="label">LOCATION</span>
+        <span class="val">Cheruthuruthi, Thrissur, Kerala</span>
+      </div>
+      <div class="cm-box">
+        <span class="label">DIRECT CALL</span>
+        <a class="val" href="tel:+919846293685" style="color:var(--green);">+91 9846293685</a>
+      </div>
+      <div class="cm-box">
+        <span class="label">PRIMARY EMAIL</span>
+        <a class="val" href="mailto:azhar984629@gmail.com" style="color:var(--cyan);">azhar984629@gmail.com</a>
+      </div>
+    </div>
+    
+    <div class="contact-actions">
+      <a class="btn btn-primary insert-coin pixel" href="mailto:azhar984629@gmail.com" id="coinEmailBtn">
+        🪙 INSERT COIN: EMAIL ME
+      </a>
+      <a class="btn btn-ghost pixel" href="tel:+919846293685">
+        📞 DIRECT CALL: +91 9846293685
+      </a>
+      <a class="btn btn-ghost pixel" href="https://www.linkedin.com/in/muhammed-ashehar-p-n98206b374" target="_blank" rel="noopener">
+        ◄ LINKEDIN NETWORK ►
+      </a>
+    </div>
+
+    <div class="foot-row pixel">
+      <span>© 2026 MUHAMMED ASHEHAR P N</span>
+      <span>VR DEVELOPER · UNITY 6 · META QUEST · KERALA, INDIA</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== JAVASCRIPT ===================== -->
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ========================================================
+     1. PROCEDURAL 8-BIT SOUND SYNTHESIZER (WEB AUDIO API)
+     ======================================================== */
+  class RetroSoundEngine {
+    constructor(){
+      this.ctx = null;
+      this.isMuted = true;
+    }
+    init(){
+      if(!this.ctx){
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioContext();
+      }
+      if(this.ctx.state === 'suspended'){
+        this.ctx.resume();
+      }
+    }
+    toggleMute(){
+      this.init();
+      this.isMuted = !this.isMuted;
+      if(!this.isMuted) this.playCoin();
+      return !this.isMuted;
+    }
+    playBip(freq = 640, duration = 0.05){
+      if(this.isMuted || !this.ctx) return;
+      try{
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+      }catch(e){}
+    }
+    playCoin(){
+      if(this.isMuted || !this.ctx) return;
+      try{
+        const now = this.ctx.currentTime;
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc1.type = 'square';
+        osc2.type = 'square';
+        osc1.frequency.setValueAtTime(987.77, now); // B5
+        osc2.frequency.setValueAtTime(1318.51, now + 0.08); // E6
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.08);
+        osc2.start(now + 0.08);
+        osc2.stop(now + 0.4);
+      }catch(e){}
+    }
+    playHit(){
+      if(this.isMuted || !this.ctx) return;
+      try{
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.15);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }catch(e){}
+    }
+    playFanfare(){
+      if(this.isMuted || !this.ctx) return;
+      try{
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+          const t = this.ctx.currentTime + (idx * 0.09);
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.14, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.25);
+        });
+      }catch(e){}
+    }
+  }
+  const sfx = new RetroSoundEngine();
+
+  // Audio Toggle Button
+  const audioBtn = document.getElementById('audioToggle');
+  const audioLabel = document.getElementById('audioLabel');
+  audioBtn.addEventListener('click', () => {
+    const isNowOn = sfx.toggleMute();
+    if(isNowOn){
+      audioBtn.classList.remove('muted');
+      audioLabel.textContent = 'SFX: ON';
+    } else {
+      audioBtn.classList.add('muted');
+      audioLabel.textContent = 'SFX: OFF';
+    }
+  });
+
+  // Sound triggers on UI elements
+  document.querySelectorAll('a, button, .slot, .comp-card, .edu-card').forEach(el => {
+    el.addEventListener('mouseenter', () => sfx.playBip(620, 0.03));
+  });
+  document.getElementById('coinEmailBtn')?.addEventListener('click', () => sfx.playCoin());
+  document.getElementById('hudEmailBtn')?.addEventListener('click', () => sfx.playCoin());
+
+  /* ========================================================
+     2. BOOT SEQUENCE TERMINAL
+     ======================================================== */
+  const bootEl = document.getElementById('boot');
+  const bootLines = document.getElementById('boot-lines');
+  const bootSkip = document.getElementById('boot-skip');
+  const lines = [
+    'INIT ASHEHAR_KERNEL v6.4 ... OK',
+    'MOUNTING META QUEST OPENXR .. OK',
+    'CONNECTING UNITY 6 ENGINE ... OK',
+    'SYNCING CLOUD FIRESTORE .... OK',
+    'LOADING RESUME CREDENTIALS . OK',
+    'PLAYER: MUHAMMED ASHEHAR ... READY'
+  ];
+
+  function finishBoot(){
+    if(!bootEl.classList.contains('hide')){
+      bootEl.classList.add('hide');
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onBootKey);
+      sfx.playBip(880, 0.08);
+    }
+  }
+  function onBootKey(e){
+    if(e.code === 'Space' || e.code === 'Escape' || e.key === ' '){
+      finishBoot();
+    }
+  }
+
+  if(reduceMotion){
+    bootEl.classList.add('hide');
+  } else {
+    document.body.style.overflow = 'hidden';
+    let li = 0;
+    function typeLine(){
+      if(li >= lines.length){
+        bootSkip.classList.add('show');
+        setTimeout(finishBoot, 1200);
+        return;
+      }
+      const raw = lines[li];
+      const isReady = raw.includes('READY');
+      const isOk = raw.includes('OK');
+      const div = document.createElement('div');
+      bootLines.appendChild(div);
+      let ci = 0;
+      const iv = setInterval(()=>{
+        div.textContent = raw.slice(0, ci+1);
+        if(isReady) div.className = 'ready';
+        else if(isOk && ci > raw.indexOf('OK')-2) div.className = 'ok';
+        ci++;
+        if(ci >= raw.length){
+          clearInterval(iv);
+          li++;
+          setTimeout(typeLine, 120);
+        }
+      }, 16);
+    }
+    setTimeout(typeLine, 200);
+    window.addEventListener('click', finishBoot);
+    window.addEventListener('keydown', onBootKey);
+    setTimeout(finishBoot, 4200);
+  }
+
+  /* ========================================================
+     3. LIVE FPS & SCROLL XP PROGRESS & ACTIVE HUD
+     ======================================================== */
+  const fpsCountEl = document.getElementById('fpsCount');
+  let lastTime = performance.now();
+  let frameCount = 0;
+  let fps = 60;
+
+  function calcFPS(now){
+    frameCount++;
+    if(now - lastTime >= 500){
+      fps = Math.round((frameCount * 1000) / (now - lastTime));
+      fpsCountEl.textContent = `${fps} FPS`;
+      frameCount = 0;
+      lastTime = now;
+    }
+    requestAnimationFrame(calcFPS);
+  }
+  requestAnimationFrame(calcFPS);
+
+  const xpFill = document.getElementById('xpbar-fill');
+  const hudLevel = document.getElementById('hudLevel');
+  function updateScrollProgress(){
+    const scrollY = window.scrollY;
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docH > 0 ? Math.min(100, Math.max(0, (scrollY / docH) * 100)) : 0;
+    xpFill.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateScrollProgress, {passive:true});
+  updateScrollProgress();
+
+  // Active level observer
+  const levelSections = document.querySelectorAll('[data-level-label]');
+  const navLinks = document.querySelectorAll('.hud-nav a');
+
+  const levelObserver = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        const label = entry.target.getAttribute('data-level-label');
+        hudLevel.textContent = label;
+        const id = entry.target.id;
+        navLinks.forEach(a => {
+          if(a.getAttribute('href') === `#${id}`) a.classList.add('active');
+          else a.classList.remove('active');
+        });
+      }
+    });
+  }, {threshold:0.1, rootMargin:'-35% 0px -35% 0px'});
+  levelSections.forEach(s=>levelObserver.observe(s));
+
+  /* ========================================================
+     4. ACHIEVEMENT TOASTS
+     ======================================================== */
+  const toastRoot = document.getElementById('toasts');
+  const achievements = {
+    experience:       {icon:'🥽', title:'MISSION ACTIVE', text:'VR Developer Intern @ ASAP Kerala (Meta Quest)'},
+    work:             {icon:'🗺️', title:'WORLDS LOADED', text:'4 Shipped Projects + Boss Fight unlocked!'},
+    systems:          {icon:'🐲', title:'BOSS ENCOUNTER', text:'MagmaBoss combat state machine engaged!'},
+    'scilencear-labs':{icon:'🔬', title:'STEM LAB UNLOCKED', text:'Explored SciLenceAR spatial physics & biology modules!'},
+    about:            {icon:'📜', title:'CREDENTIALS', text:'B.Tech CSE, Mechanical Diploma & Coursework'},
+    competencies:     {icon:'🎒', title:'FULL MATRIX', text:'Design Patterns & Optimization Skills inspected.'},
+    contact:          {icon:'🏁', title:'FINAL LEVEL', text:'100% Explored! Insert coin to connect.'}
+  };
+  function fireToast(key){
+    const data = achievements[key];
+    if(!data) return;
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = `
+      <div class="ic">${data.icon}</div>
+      <div>
+        <div class="tt pixel">${data.title}</div>
+        <div class="tx">${data.text}</div>
+      </div>
+    `;
+    toastRoot.appendChild(el);
+    sfx.playFanfare();
+    requestAnimationFrame(()=> el.classList.add('show'));
+    setTimeout(()=>{
+      el.classList.remove('show');
+      setTimeout(()=> el.remove(), 450);
+    }, 3800);
+  }
+
+  const seenSections = new Set();
+  const achObserver = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting && !seenSections.has(entry.target.id)){
+        seenSections.add(entry.target.id);
+        fireToast(entry.target.id);
+      }
+    });
+  }, {threshold:0.3});
+  Object.keys(achievements).forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) achObserver.observe(el);
+  });
+
+  /* ========================================================
+     5. 3D HOLOGRAPHIC CARD TILT PHYSICS
+     ======================================================== */
+  if(!reduceMotion){
+    const tiltCards = document.querySelectorAll('.card, .proj-card, .boss-card, .exp-card, .ar-lab-card');
+    tiltCards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const rotX = ((y - cy) / cy) * -5.5;
+        const rotY = ((x - cx) / cx) * 5.5;
+        card.style.transform = `perspective(1000px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+        const sheen = card.querySelector('.card-sheen');
+        if(sheen){
+          sheen.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,0.16) 0%, transparent 65%)`;
+        }
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+      });
+    });
+  }
+
+  /* ========================================================
+     6. INTERACTIVE 3D WIREFRAME HEART CANVAS (SCIENCE AR)
+     ======================================================== */
+  const heartCanvas = document.getElementById('heartCanvas');
+  const heartView = document.getElementById('heartView');
+  const heartImg = document.getElementById('heartImg');
+  const tab3D = document.getElementById('tab3D');
+  const tabImg = document.getElementById('tabImg');
+
+  if(tab3D && tabImg){
+    tab3D.addEventListener('click', () => {
+      tab3D.classList.add('active');
+      tabImg.classList.remove('active');
+      heartView.style.display = 'block';
+      heartImg.style.display = 'none';
+      sfx.playBip(740, 0.04);
+    });
+    tabImg.addEventListener('click', () => {
+      tabImg.classList.add('active');
+      tab3D.classList.remove('active');
+      heartView.style.display = 'none';
+      heartImg.style.display = 'block';
+      sfx.playBip(820, 0.04);
+    });
+  }
+
+  if(heartCanvas){
+    const hctx = heartCanvas.getContext('2d');
+    let heartPoints = [];
+    let rotX = 0.2;
+    let rotY = 0;
+    let isDragging = false;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+
+    function resizeHeartCanvas(){
+      const rect = heartCanvas.getBoundingClientRect();
+      heartCanvas.width = rect.width;
+      heartCanvas.height = rect.height;
+    }
+    resizeHeartCanvas();
+    window.addEventListener('resize', resizeHeartCanvas);
+
+    for(let t = 0; t < Math.PI * 2; t += 0.22){
+      for(let p = -Math.PI/2; p < Math.PI/2; p += 0.22){
+        const x = 16 * Math.pow(Math.sin(t), 3);
+        const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+        const z = p * 10;
+        heartPoints.push({ x: x * 3.6, y: y * 3.6, z: z * 2.2 });
+      }
+    }
+
+    heartCanvas.addEventListener('mousedown', (e)=>{
+      isDragging = true;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+    window.addEventListener('mousemove', (e)=>{
+      if(!isDragging) return;
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      rotY += dx * 0.01;
+      rotX += dy * 0.01;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+    window.addEventListener('mouseup', ()=> isDragging = false);
+
+    let heartStep = 0;
+    function renderHeart(){
+      hctx.clearRect(0, 0, heartCanvas.width, heartCanvas.height);
+      const cx = heartCanvas.width / 2;
+      const cy = heartCanvas.height / 2;
+
+      heartStep += 0.05;
+      const pulse = 1 + 0.06 * Math.sin(heartStep * 3.1);
+
+      if(!isDragging && !reduceMotion){
+        rotY += 0.01;
+      }
+
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX);
+      const sinX = Math.sin(rotX);
+
+      hctx.fillStyle = '#ff4fa0';
+      hctx.strokeStyle = 'rgba(71,240,216,0.24)';
+      hctx.lineWidth = 1;
+
+      for(let i=0; i<heartPoints.length; i++){
+        const pt = heartPoints[i];
+        let x1 = pt.x * pulse * cosY + pt.z * pulse * sinY;
+        let z1 = -pt.x * pulse * sinY + pt.z * pulse * cosY;
+        let y1 = pt.y * pulse * cosX - z1 * sinX;
+        let z2 = pt.y * pulse * sinX + z1 * cosX;
+
+        const fov = 320 / (320 + z2);
+        const px = cx + x1 * fov;
+        const py = cy + y1 * fov;
+
+        hctx.beginPath();
+        hctx.arc(px, py, Math.max(1, 2 * fov), 0, Math.PI * 2);
+        hctx.fill();
+
+        if(i > 0 && i % 8 === 0){
+          const prev = heartPoints[i-1];
+          let px1 = prev.x * pulse * cosY + prev.z * pulse * sinY;
+          let pz1 = -prev.x * pulse * sinY + prev.z * pulse * cosY;
+          let py1 = prev.y * pulse * cosX - pz1 * sinX;
+          let pz2 = prev.y * pulse * sinX + pz1 * cosX;
+          const pfov = 320 / (320 + pz2);
+          hctx.beginPath();
+          hctx.moveTo(px, py);
+          hctx.lineTo(cx + px1 * pfov, cy + py1 * pfov);
+          hctx.stroke();
+        }
+      }
+      requestAnimationFrame(renderHeart);
+    }
+    renderHeart();
+  }
+
+  /* ========================================================
+     7. HERO STARFIELD CANVAS
+     ======================================================== */
+  const starCanvas = document.getElementById('stars');
+  const sctx = starCanvas.getContext('2d');
+  const heroEl = document.getElementById('hero');
+  let stars = [];
+
+  function resizeStars(){
+    starCanvas.width = heroEl.offsetWidth;
+    starCanvas.height = heroEl.offsetHeight;
+    stars = [];
+    const count = Math.floor((starCanvas.width * starCanvas.height) / 6000);
+    const palette = ['#47f0d8', '#ff4fa0', '#ffcc33', '#a97cff', '#ede9f7'];
+    for(let i=0; i<count; i++){
+      stars.push({
+        x: Math.random() * starCanvas.width,
+        y: Math.random() * starCanvas.height,
+        r: Math.random() * 1.5 + 0.4,
+        a: Math.random() * 0.7 + 0.2,
+        tw: (Math.random() * 0.015 + 0.005) * (Math.random() < 0.5 ? -1 : 1),
+        c: palette[Math.floor(Math.random() * palette.length)]
+      });
+    }
+  }
+  function loopStars(){
+    sctx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+    for(const s of stars){
+      if(!reduceMotion){
+        s.a += s.tw;
+        if(s.a > 0.9 || s.a < 0.15) s.tw *= -1;
+      }
+      sctx.beginPath();
+      sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      sctx.fillStyle = s.c;
+      sctx.globalAlpha = Math.max(0, Math.min(1, s.a));
+      sctx.fill();
+    }
+    sctx.globalAlpha = 1;
+    requestAnimationFrame(loopStars);
+  }
+  window.addEventListener('resize', resizeStars);
+  resizeStars();
+  loopStars();
+
+  /* ========================================================
+     8. LEVEL SELECT TIMELINE TRACK PROGRESS
+     ======================================================== */
+  const levelMap = document.getElementById('levelMap');
+  const trackFill = document.getElementById('trackFill');
+  const trackMarker = document.getElementById('trackMarker');
+
+  function updateTimelineTrack(){
+    const rect = levelMap.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const total = rect.height;
+    const start = vh * 0.75;
+    let pct = (start - rect.top) / total;
+    pct = Math.max(0, Math.min(1, pct));
+    const h = pct * total;
+    trackFill.style.height = h + 'px';
+    trackMarker.style.top = (8 + h) + 'px';
+  }
+  window.addEventListener('scroll', updateTimelineTrack, {passive:true});
+  window.addEventListener('resize', updateTimelineTrack);
+  updateTimelineTrack();
+
+  /* ========================================================
+     9. INTERACTIVE BOSS FIGHT ATTACK BUTTON
+     ======================================================== */
+  const btnAttack = document.getElementById('btnAttackBoss');
+  const bossHpFill = document.getElementById('bossHpFill');
+  const bossStatus = document.getElementById('bossStatusLabel');
+  const bossHits = document.getElementById('bossHitCount');
+  const bossCard = document.getElementById('bossMagma');
+  let currentHp = 14;
+  let hits = 0;
+
+  if(btnAttack){
+    btnAttack.addEventListener('click', () => {
+      hits++;
+      sfx.playHit();
+      bossHits.textContent = `HITS: ${hits}`;
+      
+      bossCard.style.transform = 'translate(-3px, 2px) scale(0.99)';
+      setTimeout(()=> bossCard.style.transform = '', 120);
+
+      currentHp -= 4;
+      if(currentHp <= 0){
+        currentHp = 0;
+        bossHpFill.style.width = '0%';
+        bossStatus.textContent = 'DEFEATED (0% HP)';
+        bossStatus.style.color = 'var(--green)';
+        btnAttack.textContent = '🏆 BOSS DEFEATED!';
+        btnAttack.disabled = true;
+        sfx.playFanfare();
+      } else {
+        bossHpFill.style.width = currentHp + '%';
+        bossStatus.textContent = `CRITICAL (${currentHp}% HP)`;
+      }
+    });
+  }
+
+  /* ========================================================
+     10. REVEAL & INTERSECTION OBSERVERS & STAT COUNTERS
+     ======================================================== */
+  const revealEls = document.querySelectorAll('[data-reveal]');
+  const revIO = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('in');
+        revIO.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.12, rootMargin:'0px 0px -40px 0px'});
+  revealEls.forEach(el=>revIO.observe(el));
+
+  // Stat bars fill & count-up
+  document.querySelectorAll('.bar-row').forEach(row=>{
+    const fill = row.querySelector('.bar-fill');
+    const valEl = row.querySelector('.bar-val');
+    const target = parseInt(valEl.getAttribute('data-count'), 10) || 80;
+
+    const barIO = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          fill.style.width = fill.getAttribute('data-w') + '%';
+          
+          let current = 0;
+          const step = Math.ceil(target / 25);
+          const counterTimer = setInterval(()=>{
+            current += step;
+            if(current >= target){
+              current = target;
+              clearInterval(counterTimer);
+            }
+            valEl.textContent = current + '%';
+          }, 35);
+
+          barIO.unobserve(row);
+        }
+      });
+    }, {threshold:0.35});
+    barIO.observe(row);
+  });
+
+  // Track item reveal
+  document.querySelectorAll('[data-track-item]').forEach(el=>{
+    const trackIO = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting) entry.target.classList.add('in');
+      });
+    }, {threshold:0.25});
+    trackIO.observe(el);
+  });
+
+  // Boss card reveal
+  document.querySelectorAll('[data-boss]').forEach(el=>{
+    const bossIO = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          entry.target.classList.add('in');
+          bossIO.unobserve(entry.target);
+        }
+      });
+    }, {threshold:0.25});
+    bossIO.observe(el);
+  });
+
+  /* ========================================================
+     11. ARCADE CONTINUE COUNTDOWN TIMER
+     ======================================================== */
+  const countdownEl = document.getElementById('countdownTimer');
+  let countdownSec = 9;
+  setInterval(()=>{
+    countdownSec--;
+    if(countdownSec >= 0){
+      countdownEl.textContent = `CONTINUE IN ${countdownSec}`;
+    } else {
+      countdownSec = 9;
+    }
+  }, 1200);
+
+</script>
+</body>
+</html>
